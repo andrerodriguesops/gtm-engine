@@ -1,87 +1,68 @@
 ---
 name: crm-records
 description: >
-  How CRM records are created and kept: contact, company, deal, associations, required fields,
-  the deal stage ladder with real IDs, and the custom properties the post-call loop writes. Use
-  for creating or updating a contact, qualifying a lead, creating a deal, or looking up a stage
-  ID. The one home for pipeline and stage IDs.
+  The AI automation lead pipeline and record rules. Use for lead qualification, stage decisions,
+  follow-up, or translating local records to a CRM after the user chooses one.
 ---
 
-# CRM records
+# Lead and project records
 
-Written for HubSpot; the shape holds for any CRM. Replace every `<ID>` with your portal's
-values and verify them against the live portal before the first unattended run.
+## Default: private local pipeline
 
-## One creator per object
+No CRM has been chosen or connected. Until one is confirmed, the working lead record is
+`leads/<slug>.md`, copied from `leads/_TEMPLATE/lead.md`. Its stage values and evidence fields
+are the source of truth. The working project record is `clients/<slug>/automation-project.md`,
+copied from `clients/_TEMPLATE/automation-project.md`. Both directories are Git-ignored except
+for blank templates and README files.
 
-| Object | Created by | Never created by |
-|---|---|---|
-| Contact | booking receiver, inbound form, enrichment | the post-call loop |
-| Deal | CRM workflow when a meeting is booked, or the founder by hand on a plan with no workflows | any agent reading email or transcripts |
-| Task | `sales-intake`, people | — |
+Codex may prepare a local record or propose a stage based on sourced evidence. The user decides
+qualification, outreach, booking, proposal, stage changes, and any CRM writes. Do not create or
+update records in an external account unless the user asks for that specific action and a
+supported connection is available.
 
-Two creators for one object is how duplicate deals happen.
+## One record per lead; one project record after scoping begins
 
-## Card route and owners
+- Start with one lead file per person/company. Do not create duplicate records when a reply,
+  booking, or new source points to the same prospect.
+- Create a client/project folder once discovery moves into feasibility or proposal work and
+  private artifacts need a home. Link it from the lead file.
+- Keep original messages, source links/dates, decisions, and outcomes factual. Annotate a
+  correction rather than rewriting history.
+- Store one follow-up task in `tasks/` per concrete action. Each has one owner, due date, and
+  observable done-when.
 
-<!-- Filled at setup step 2. -->
+## AI automation service pipeline
 
-<!-- card_route is workflow (the CRM posts the call card) or slack-connector (sales-intake posts
-     it; for CRM plans without workflows). -->
-- `card_route: workflow`
-- `sales_channel: #CHANGE-ME`
-- `default_owner: NAME` (owns tasks on an unowned deal)
+| Stage | Enters when |
+|---|---|
+| Target idea | A potential prospect comes from an identified source or referral |
+| Research needed | Source, role, or recurring workflow signal is not yet clear |
+| Service-fit reviewed | Dated evidence supports a plausible workflow hypothesis and relevant role |
+| Outreach approved | User reviewed the recipient, source, fit rationale, exact message, and channel |
+| Contacted | User sent an approved message and recorded date/channel |
+| Replied | Prospect replied; response and next owner/date are recorded |
+| Qualified for discovery | Workflow, owner, desired outcome, plausible authorized access, and interest are sufficiently clear |
+| Discovery booked | User shared booking option and prospect accepted a time |
+| Discovery complete | Workflow, value, systems/data, exceptions, approvals, and decision path are documented |
+| Scope / proposal | Feasibility is assessed and user approved proposal preparation |
+| Decision | Prospect is reviewing a scoped proposal |
+| Won | User confirms signed agreement and authority to start |
+| Lost / not a fit | Prospect declined, opted out, or evidence shows mismatch; reason recorded |
+| Nurture | Follow-up date is agreed or justified by a relevant future trigger |
 
-## Pipeline
+Stages are proposals until the user changes them. A missing prerequisite means pending, not
+qualified. A title, company size, enrichment score, form fill, or booking alone is not service
+fit. Opt-outs immediately stop outreach and remain recorded for suppression.
 
-**Deals pipeline `<PIPELINE_ID>`** is the only pipeline the post-call loop touches.
+## Required lead fields
 
-## Stage ladder
+Company/person, source URL or referral and observed date, specific workflow evidence, workflow
+hypothesis clearly marked as unconfirmed, relevant role rationale, service-fit evidence by
+criterion, unknowns, opt-out/suppression status, last contact and exact message, current stage,
+next owner/action/date, and decision rationale.
 
-| Stage | ID | Probability | Enters when | Scorer call type |
-|---|---|---|---|---|
-| Lead | `<ID>` | 0.05 | Created, not yet qualified | Discovery |
-| Qualified | `<ID>` | 0.10 | Qualified and first meeting booked | Discovery |
-| Demo | `<ID>` | 0.20 | First meeting held | Demo |
-| Trial | `<ID>` | 0.40 | Trial access granted | Proposal |
-| Proposal Sent | `<ID>` | 0.60 | Proposal delivered | Proposal |
-| Verbal | `<ID>` | 0.80 | Option chosen, paperwork pending | Negotiation |
-| Closed Won | `<ID>` | 1.0 | Signed | — |
-| Stalled | `<ID>` | 0 | No motion, not dead | infer from the call |
-| Closed Lost | `<ID>` | 0 | Dead, with a reason | — |
+## Optional CRM mapping
 
-Stages are moved by a person. Agents propose. The one exception: a completed DocuSign envelope
-moves its deal to Closed Won through the signature receiver (`close/CLOSE.md`).
-
-## Required fields
-
-**Contact:** first name, last name, email, company, job title, lead source, buying role.
-**Company:** name, domain, industry, size.
-**Deal:** name (`<Company> — <offer>`), pipeline, stage, owner, amount if known, close date.
-Associations: deal ↔ company ↔ contacts, all three.
-
-## Properties the post-call loop writes
-
-| Property | Type | Rule |
-|---|---|---|
-| `description` | text | **Append** a dated activity-log entry per call. Never replace. This is the record |
-| `hs_next_step` | text | Replace. Must carry owner and date |
-| `blockers` | text | Replace. Point in time |
-| `last_call_at` | date | Writing it fires the Slack card workflow |
-| `last_call_score` | number | 0–100 |
-| `last_call_grade` | enum | A–F |
-| `last_call_tier` | enum | same_day / standard / escalate |
-| `last_call_headline` | text | `[call type] ([duration]) with [attendees] - [next step, owner, date]` |
-
-The five `last_call_*` fields restate the log entry so a workflow can render them. The log
-wins if they disagree.
-
-## Activity-log entry format
-
-```
-M/D CALL NOTE: [call type] ([duration]) with [attendees].
-Call score: [N]/100 ([grade]).
-- What happened, in three to five bullets
-- Decisions and signals, with short quotes
-NEXT: [owner] [action] by [date]
-```
+After the user selects a CRM, record its pipeline/stage IDs, object/property names, ownership,
+deduplication rule, and explicit write approval here. Verify them in that live account before
+relying on them. Keep the local record until the CRM workflow has been deliberately adopted.

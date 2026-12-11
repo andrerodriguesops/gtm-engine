@@ -1,3 +1,5 @@
+// INACTIVE LEGACY TEMPLATE. Not part of the user's approved AI automation sales process.
+// LinkedIn prospecting and messages remain manual. Do not deploy this receiver.
 // lemlist click -> LinkedIn connect receiver.
 //
 // Someone clicks a link in one of your outbound emails. lemlist fires an `emailsClicked` webhook

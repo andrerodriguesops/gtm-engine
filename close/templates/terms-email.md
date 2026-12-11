@@ -1,5 +1,7 @@
 <!--
-The terms-send email. Filled by close/make-close-docs.py into
+INACTIVE legacy terms-send email template; do not send from this file. The active process uses
+the user-approved proposal and manual send in close/CLOSE.md. Historically it was filled by
+close/make-close-docs.py into
 clients/<slug>/close/<date>-<slug>-email.txt and .html, which the agent passes to the Gmail
 connector as body and htmlBody. A person reads it and sends it.
 

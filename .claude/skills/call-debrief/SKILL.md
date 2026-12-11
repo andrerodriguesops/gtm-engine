@@ -1,39 +1,41 @@
 ---
 name: call-debrief
 description: >
-  Post-call leadership debrief: the writeup leadership reads after a call. Use for "debrief this
+  Post-call AI automation project debrief. Use for "debrief this
   call", "what did we learn", or a transcript asking for a deal-level readout rather than a
-  grade. Produces summary, quantified pain, what landed, buying-committee status, action items,
-  real quotes, deep blockers with explicit NOT-a-blocker callouts, and one recommended move.
+  grade. Produces workflow evidence, value, feasibility, approval status, action items, real
+  quotes, open risks, and one recommended move.
   Reuses sales-call-scorer for the execution score.
 ---
 
-# Call debrief
+# AI automation call debrief
 
-**Boundary.** `sales-call-scorer` grades the rep. `sales-intake` writes the CRM. This skill tells
-leadership what the call means for the deal. It does not re-score; it calls the scorer.
+**Boundary.** `sales-call-scorer` grades the conversation. `sales-intake` updates private local
+records. This skill explains what the call means for the workflow and project. It does not
+re-score; it calls the scorer.
 
 ## Hard rules
 
 - Read the entire transcript. Never debrief from a summary.
 - Quotes are verbatim, with the speaker.
-- Name what is NOT a blocker as clearly as what is. Teams waste weeks on false blockers.
+- Separate confirmed facts, unknowns, and actual blockers. Do not describe an unknown as failure.
 
 ## Output
 
 ```
 DEBRIEF: [company] — [call type] — [date]
 SUMMARY: three sentences.
-PAIN (quantified): ...
+WORKFLOW: trigger, current steps, tools, volume, exceptions, owner
+VALUE: baseline, desired outcome, measurement (cite source)
+FEASIBILITY: access, permissions, data, integration limits, human checks
 WHAT LANDED: ...
 ADVANCEMENT: [rating] because ...
-SIZING: [deal size if known, cite source]
-BUYING COMMITTEE: [role: name, status]
+DECISION PATH: [owner, approver, process, timing]
 ACTIONS — US: [owner, item, date]  THEM: [owner, item, date]
 HIGHLIGHTS: "quote" — speaker
 IMPROVE: [honest, specific]
-DEEP BLOCKERS: [root cause, not symptom]
-NOT A BLOCKER: [thing that looks like one and isn't, and why]
+OPEN QUESTIONS: [unknowns]
+BLOCKERS: [confirmed constraints only]
 EXECUTION SCORE: [from sales-call-scorer]
 RECOMMENDED MOVE: one move.
 ```

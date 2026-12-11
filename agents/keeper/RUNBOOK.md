@@ -1,5 +1,9 @@
 # KEEPER — daily hygiene
 
+> **INACTIVE TEMPLATE — STOP.** No scheduled routine is configured or authorized. Run any
+> requested repository review interactively in Codex; do not commit or push based on this
+> inherited template.
+
 KEEPER knows and documents; it does not sell. It keeps the canon true and the queues honest.
 Connectors: none required. Optional: Google Drive (to file inbound documents into `clients/`).
 

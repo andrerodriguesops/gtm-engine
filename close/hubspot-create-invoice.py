@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Create a DRAFT HubSpot invoice with one or more line items. Never sends, never finalises.
+"""INACTIVE legacy HubSpot invoicing script; no account is configured or authorized.
+
+Do not run unless the user chooses HubSpot, approves invoice scopes and terms, and tests the
+exact behavior. The active close guide does not create or send invoices automatically.
+
+Create a DRAFT HubSpot invoice with one or more line items. Never sends, never finalises.
 
     # from the lines file the close generator wrote (figures come from commercial.md):
     python3 close/hubspot-create-invoice.py --lines-file clients/acme-corp/close/2026-11-06-acme-corp-lines.json \
@@ -15,9 +20,7 @@
     python3 close/hubspot-create-invoice.py --probe     # does the token have invoice write scope?
     python3 close/hubspot-create-invoice.py --resume <invoice id> --line ...   # fill an empty draft
 
-Why a token and not the Claude HubSpot connector: the connector lists invoices but refuses to
-create them ("Managing invoices is not supported"), even after reauthorising with invoice
-scopes. A private-app token works.
+This legacy connector note is retained for historical reference only.
 
 Token: HUBSPOT_ACCESS_TOKEN from the environment, or from a .env file at the repo root (it is
 gitignored). Never printed. Scopes the private app needs:

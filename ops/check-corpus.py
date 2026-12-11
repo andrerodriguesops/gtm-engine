@@ -81,8 +81,8 @@ def check_placeholders():
         f = ROOT / p
         return f.read_text(errors="ignore") if f.exists() else ""
     out = []
-    if re.search(r"^This repo is COMPANY's", read("CLAUDE.md"), re.M):
-        out.append("CLAUDE.md: company name is still the placeholder")
+    if not read("AGENTS.md").strip():
+        out.append("AGENTS.md: Codex repository instructions are missing")
     commercial = read(CFG["commercial"])
     if "YYYY-MM-DD" in commercial:
         out.append(f"{CFG['commercial']}: 'Last ruled' is not filled")

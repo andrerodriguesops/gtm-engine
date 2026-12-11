@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""Build the close documents for one deal: Summary of Terms, Order Form, terms email, lines file.
+"""LEGACY generator, inactive for the current AI automation service process.
+
+Do not run until the user has approved the commercial and legal configuration and deliberately
+re-enabled this generator. The active proposal path is clients/_TEMPLATE/proposal.md plus
+close/CLOSE.md. This inherited generator assumes priced catalog rows and subscription-style
+terms that are not configured for the user's custom-scoped project pricing.
+
+Build the close documents for one deal: Summary of Terms, Order Form, terms email, lines file.
 
     python3 close/make-close-docs.py clients/acme-corp/close/deal.json            # dry run
     python3 close/make-close-docs.py clients/acme-corp/close/deal.json --write

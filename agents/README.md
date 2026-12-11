@@ -1,42 +1,17 @@
-# Agents
+# Optional automation runbooks
 
-Each agent is a **runbook in git plus a schedule**. The schedule's prompt is three lines: "you
-are X; read `agents/<name>/RUNBOOK.md` and do exactly what it says; then stop." The procedure is
-reviewed in a diff and changed by editing a file, not a cron job nobody can see.
+The files in this folder are inherited runbooks for scheduled sales operations. They are not connected to the user's accounts and are not ready to run in Codex as-is. The existing schedule and connector directions describe the upstream author's environment.
 
-## Roster
+## Use the system manually first
 
-| Agent | Kind | Runs | Owns (sole writer) | Never touches |
-|---|---|---|---|---|
-| **OPERATOR** | You in Claude Code | when you open it | whatever you ask | — |
-| **POSTCALL** | Cloud Routine | hourly | CRM deals/tasks in the sales pipeline, `agents/postcall/state/` | `clients/`, stages, email send, Slack (except the card on the `slack-connector` route) |
-| **DIGEST** | Cloud Routine | Fridays | `agents/digest/state/`, the Friday doc | the CRM (read only) |
-| **KEEPER** | Cloud Routine | daily | `clients/`, `tasks/`, `NEEDS.md`, `archive/` moves | the CRM, `client-facing/` sends |
+Open this repository in Codex and ask it to review an inquiry, prepare a discovery conversation, summarize user-provided notes, or draft a follow-up. Codex should follow `AGENTS.md` and the relevant knowledge files under `.claude/skills/`. The user reviews and performs external actions.
 
-**One writer per surface.** Two agents writing the same object is how duplicates and silent
-overwrites happen. When an agent finds something outside its surface, it files a `tasks/` item
-for the owner.
+## Before enabling a runbook
 
-## Rules every scheduled agent follows
+1. Confirm the user's CRM, calendar, email, call notes, and automation tools.
+2. Replace inherited account names, stage assumptions, branch names, score rules, and connector requirements.
+3. Limit each routine to a single purpose and define what it may read/write.
+4. Require human review before sending a message, booking a meeting, enrolling a prospect, or changing a deal stage.
+5. Test with user-controlled records and document a way to stop it.
 
-1. **Fresh container, state in the repo.** Nothing lives in `~`. Cursors and heartbeats are files
-   under `agents/<name>/state/`.
-2. **Get current first.** Start from `claude/<name>` if it is ahead of `main`, merge `main` in,
-   never rebase, never force-push.
-3. **Identity per commit**, never in repo config:
-   `git -c user.name=POSTCALL -c user.email=postcall@example.com commit`. Subject prefix
-   `POSTCALL:`. `git log --grep='^POSTCALL:'` is its history.
-4. **Push to `claude/<name>` only.** A person merges to `main`.
-5. **Heartbeat every run,** even when there was nothing to do. The watchdog
-   (`.github/workflows/heartbeat-watch.yml`) reads it from somewhere the agent is not.
-6. **A flag for a human is a task where they work** (a CRM task, a Slack mention), not a line in
-   a heartbeat file nobody opens.
-7. **Missing tool → record it and stop.** Do not improvise another route to the data.
-8. **Agents propose; people decide.** Stage moves, sends, merges, deletes and anything with
-   `--apply` are human.
-
-## Adding an agent
-
-Copy `agents/digest/` (the simplest), write its may / may-not list first, give it one surface,
-add its heartbeat to the watchdog, create the Routine in the console with the repo and only the
-connectors it needs.
+`postcall`, `digest`, and `keeper` remain reference designs until these steps are complete. No Codex scheduled task is configured by cloning this repository.

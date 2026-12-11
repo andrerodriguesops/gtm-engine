@@ -7,7 +7,7 @@ authored here and nowhere else. Other files may restate a figure only where
 A new or changed figure lands here first, in the same commit as any surface that shows it.
 The commit message names the change: `commercial: Pro tier $X → $Y (ruled by NAME)`.
 
-**Last ruled:** YYYY-MM-DD by NAME
+**Current policy:** User-confirmed direction is custom project pricing after discovery, informed by project scope and relevant experience. No numeric rate or package has been approved.
 
 **Machine-read.** `close/make-close-docs.py` reads the §1 and §2 tables by their column names, so
 keep the columns as they are. A billing variant (annual, quarterly) is its own row with its own
@@ -18,9 +18,7 @@ empty until it is ruled.
 
 | Offer | Price | Billing | Includes |
 |---|---|---|---|
-| Trial | | | |
-| Tier 1 | | | |
-| Tier 2 | | | |
+| Custom AI automation project | To be quoted after discovery | Project-specific | Scope, integrations, testing, handoff, and support to be agreed in proposal |
 
 ## §2 Add-ons
 
@@ -39,3 +37,4 @@ approver.
 ## §5 Not yet decided
 
 List anything a buyer might ask about that has no ruling. Each line also goes in `NEEDS.md`.
+- Numeric pricing method, minimum project size, deposit/milestones, and payment terms are open. Do not quote a price until the user approves the policy.

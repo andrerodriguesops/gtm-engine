@@ -1,12 +1,17 @@
-# Receivers
+# Inactive receiver templates
+
+These Vercel functions are inherited integration examples, not part of the active local sales or
+AI automation delivery workflow. No deployment is configured. Do not deploy until the user
+chooses a provider, reviews permissions, configures secrets, replaces placeholders, and approves
+the exact production behavior and rollback.
 
 Vercel functions, one project. Each has its own guide:
 
 | Function | Guide |
 |---|---|
 | `api/booking-*.js` | this page |
-| `api/inbound-*.js` | [INBOUND.md](INBOUND.md): Clay enrichment, fit score, Slack card |
-| `api/lemlist-click-*.js` | [outbound/OUTBOUND.md](../../outbound/OUTBOUND.md): click → LinkedIn connect |
+| `api/inbound-*.js` | [INBOUND.md](INBOUND.md): optional enrichment and Slack card; no fit score or qualification |
+| `api/lemlist-click-*.js` | Inherited click callback example; LinkedIn research and messages remain manual |
 | `api/sign-*.js` | [close/CLOSE.md](../../close/CLOSE.md): DocuSign envelope completed → Closed Won |
 | `api/invoice-*.js` | [close/CLOSE.md](../../close/CLOSE.md): Closed Won → draft invoice |
 

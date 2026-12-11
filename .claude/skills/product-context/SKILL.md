@@ -16,22 +16,27 @@ stated as live, anywhere.
 
 | Product | What it does (one line) | State | Since |
 |---|---|---|---|
-| | | live / beta / planned | YYYY-MM-DD |
+| AI automation services | Custom-scoped workflow automation using Make.com and Claude where suitable | planned | |
+
+This is the user's chosen service direction and reported tool experience, not confirmation that every project or integration is currently deliverable. Confirm exact capabilities and relevant experience before offering a specific scope.
 
 ## Per product
 
-### <Product name>
+### AI automation services
 
-- **Job it does for the buyer:**
-- **How it works (the mechanism):**
-- **Demo path:** the three screens that make the point
-- **Questions buyers actually ask, with the true answer:**
-- **What it does not do** (say this before they find out):
+- **Job it does for the buyer:** Reduce avoidable manual work or errors in a recurring business process; quantify the job with the buyer before proposing work.
+- **How it works (the mechanism):** The user reports using Make.com and Claude for automation. Select the actual modules, models, data flow, and human checks after workflow discovery; do not assume a particular connector or integration is available.
+- **Demo path:** Not configured; use a real, permissioned example only after the user confirms one.
+- **Questions buyers actually ask, with the true answer:** Confirm delivery experience, supported systems, security practices, and support terms with the user before answering.
+- **What it does not do:** No universal integrations, guaranteed savings, autonomous decisions, or security certifications are claimed by this file. Define the actual project boundaries per proposal.
+- **Delivery lifecycle:** Read `.claude/skills/service-delivery/SKILL.md` before recommending a build, production launch, or support commitment. Discovery, feasibility, testing, acceptance, and handoff are required project gates.
 
 ## Integrations
 
 | System | State | Notes |
 |---|---|---|
+| Make.com | User reports hands-on use; account/module access not verified | Preferred orchestration tool for reviewed lead routing and workflow automation where supported |
+| Claude | User reports use in automation work; current subscription/API access not confirmed | Do not assume it is available to run this GTM repository |
 
 An integration claimed in a deck and contradicted on a call is the most common way trust breaks.
 Keep this table honest.

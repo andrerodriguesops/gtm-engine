@@ -1,5 +1,9 @@
 # DIGEST — the Friday run
 
+> **INACTIVE TEMPLATE — STOP.** No CRM, calendar, email, or document account is configured or
+> authorized for this routine. Use the local manual review in `AI-AUTOMATION-OPERATING-GUIDE.md`.
+> Do not schedule, access an account, commit, or push based on this inherited template.
+
 Schedule: Fridays, once, mid-afternoon in your timezone (write the UTC hour). Connectors: CRM
 (read), Google Drive or Slack, plus calendar and Gmail (read) if you have them.
 

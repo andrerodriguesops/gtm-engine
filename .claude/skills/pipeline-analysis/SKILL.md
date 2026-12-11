@@ -1,10 +1,9 @@
 ---
 name: pipeline-analysis
 description: >
-  Deal-by-deal pipeline health: every open deal laid against MEDDPICC and scored with its deep blocker, an explicit
-  NOT-a-blocker callout, and one named strategic move. Use for "pipeline analysis", "which deals
-  are at risk", "what needs attention this week". Deal intelligence (what to DO), not a status
-  digest (that is weekly-exec-update).
+  Deal-by-deal pipeline health for custom AI automation projects: review workflow fit, value,
+  access, oversight, decision readiness, and next action. Use for "pipeline analysis", "which
+  deals are at risk", "what needs attention this week". Deal intelligence, not a status digest.
 ---
 
 # Pipeline analysis
@@ -15,16 +14,18 @@ description: >
 
 ## For each open deal
 
-1. Pull the deal, contacts and roles, description log, open tasks.
-2. Check the calendar and inbox for the last 14 days. A meeting the client booked from their
-   side never reaches the CRM.
+1. Read every active private record in `leads/` and linked `clients/` project records. Use the
+   local `tasks/` queue for next actions.
+2. Use calendar and inbox information only when connected and when the user identifies the
+   correct source. Otherwise state that they were not checked; do not infer silence or momentum.
 3. Score health 1–5 on: momentum (days since last real exchange), qualification depth, champion
    strength, next step dated, stage honesty (is the stage earned?).
-4. Lay the deal against MEDDPICC (`sales-call-scorer/RUBRIC.md` §B): for each letter, known,
-   partial or unknown, from the calls and the log. The letters still unknown for the deal's
-   stage are where the risk is.
-5. Name the deep blocker (root cause) and the MEDDPICC letter it sits in, what is NOT a blocker,
-   and one move that closes that letter.
+4. Review the service-fit evidence in `sales-call-scorer/RUBRIC.md` §B: recurring workflow,
+   business value, authorized system/data access, exceptions and human oversight, decision
+   readiness, and investment fit. Mark each known, partial, unknown, or contradicted from calls
+   and the deal log. Unknown is not negative evidence.
+5. Name the root uncertainty or constraint, what evidence is already sufficient, and one move
+   that resolves the most important gap.
 
 A deal whose record is known to be wrong gets fixed or a fix proposed now, not noted.
 
@@ -34,10 +35,12 @@ A deal whose record is known to be wrong gets fixed or a fix proposed now, not n
 PIPELINE — [date] — [N] open deals
 
 [Deal] — [stage] — health [n]/5 — [days since last touch]d
-  MEDDPICC: M✓ E? D✓ D? P✗ I✓ C✓ C?
-  Blocker: [letter] ...
-  Not a blocker: ...
+  Service fit: workflow [...] | value [...] | access [...] | oversight [...] | decision [...] | investment [...]
+  Blocker: [specific gap or constraint] ...
+  Confirmed: [evidence that does not need re-checking] ...
   Move: [owner] [action] by [date]
 ```
 
-Sort by (value × risk). Lead with the three deals where one move changes the outcome.
+Prioritize evidenced business impact, time sensitivity, and risk. Use quote amounts only when a
+user-approved quote exists; never invent or estimate pipeline value. Lead with the three records
+where one move resolves an important workflow-fit or decision gap.
