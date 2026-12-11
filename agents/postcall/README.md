@@ -1,5 +1,9 @@
 # POSTCALL — setup
 
+> **INACTIVE REFERENCE ONLY.** No account connections or scheduled routines are configured.
+> Use the local interactive workflow in `AI-AUTOMATION-OPERATING-GUIDE.md`. Do not follow the
+> setup below unless the user later selects, reviews, and explicitly authorizes this routine.
+
 1. Run `sales-intake` by hand on five calls until the scores feel right (SETUP.md §3).
 2. Connect GitHub to your Claude account and install the Claude GitHub app on your repo, or
    creating the Routine is refused. Then in the Claude Code console, Routines → New. **Create it in the console UI, not from a

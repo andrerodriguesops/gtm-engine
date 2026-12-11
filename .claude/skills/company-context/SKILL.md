@@ -10,21 +10,21 @@ description: >
 
 # Company context
 
-<!-- Fill every section. Delete the comments when done. Short and true beats long and hopeful. -->
+<!-- Seeded only with user-confirmed facts. Add detail after the Codex setup interview. -->
 
 ## What we sell, in one sentence
 
-<!-- The sentence your best rep says when someone asks at a dinner party. -->
+I provide AI automation services for business workflows, using Make.com and Claude in automation work. The exact workflow niche, buyer, delivery scope, and outcomes are still being defined; do not make more specific claims until confirmed.
 
 ## Ideal customer profile
 
 | Field | Value |
 |---|---|
-| Company type | |
-| Size (employees / revenue) | |
+| Company type | Open — choose after interviewing prospective buyers |
+| Size (employees / revenue)  | |
 | Geography | |
 | Trigger events that make them buy now | |
-| Disqualifiers | |
+| Disqualifiers | Pending — do not invent an exclusion; assess workflow fit, feasibility, authorization, and decision readiness |
 
 ## The buying committee
 
@@ -37,8 +37,7 @@ description: >
 
 ## The sale motion
 
-<!-- The stages from first touch to signature, in plain words. The CRM stage ladder that
-     implements this lives in crm-records; link to it, do not restate the IDs here. -->
+Manual inquiry review → service-fit discovery → technical feasibility → scoped proposal → user/client approval → controlled project delivery → acceptance and handoff. The initial niche, buyer, and firmographic profile remain open; qualify by workflow evidence rather than assumed industry or company size. The local stage ladder lives in crm-records.
 
 ## Outbound targeting
 
@@ -48,18 +47,20 @@ description: >
 
 | Field | Value |
 |---|---|
-| Who outbound should target | |
-| Signal that makes someone worth reaching now (funding, hire, tool change, posted content) | |
-| Channel (cold email, LinkedIn, both) | |
-| Exclusions (competitors, existing customers, do-not-contact) | |
-| Who approves a new outbound list before it goes live | |
+| Who outbound should target | The person closest to a workflow that may fit AI automation, plus the person who can approve a project; specific titles depend on the workflow and niche |
+| Signal that makes someone worth reaching now (funding, hire, tool change, posted content) | A specific, dated signal tied to a recurring manual or error-prone process; define after niche selection |
+| Channel (cold email, LinkedIn, both) | LinkedIn and cold outreach requested; choose the email provider and cadence before use |
+| Exclusions (competitors, existing customers, do-not-contact) | Always honor consent, do-not-contact, and existing relationship records; other exclusions need user definition |
+| Who approves a new outbound list before it goes live | User approval required for each list and message |
 
 ## Positioning
 
-- **The problem, in the buyer's words:**
+- **The problem, in the buyer's words:** Capture the current manual or fragmented workflow in the prospect's own words; no vertical-specific problem confirmed yet.
 - **What they do today instead:**
 - **Why that fails:**
-- **What is different about us (the mechanism, not the adjective):**
+- **What is different about us (the mechanism, not the adjective):** Not yet established. Explain the actual automation design and human checks for each scoped project; do not claim differentiators without evidence.
+
+Reported hands-on tools: Make.com and Claude. No specific client outcome, case study, or measured result has been provided yet. Treat tool experience as user-reported background, not as proof of business impact.
 
 ## Proof
 
@@ -70,5 +71,5 @@ Only confirmed proof goes here. An unconfirmed figure is not cited anywhere unti
 
 ## Language
 
-- Words we use:
+- Words we use: 
 - Words we never use:

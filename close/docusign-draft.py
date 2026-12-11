@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Create a DRAFT DocuSign envelope for a deal's Order Form, with hubspot_deal_id on it.
+"""INACTIVE legacy DocuSign script; no account is configured or authorized.
+
+Do not run unless the user chooses DocuSign, reviews the legal template and scopes, and approves
+the exact workflow. The active close guide requires a signed, authorized agreement before work.
+
+Create a DRAFT DocuSign envelope for a deal's Order Form, with hubspot_deal_id on it.
 
   python3 close/docusign-draft.py clients/<slug>/close/deal.json --pdf <order form pdf> \\
       --countersigner "Your Name <you@example.com>"            # dry run: prints the envelope

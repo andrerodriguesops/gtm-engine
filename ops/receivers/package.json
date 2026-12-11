@@ -2,6 +2,6 @@
   "name": "gtm-receivers",
   "version": "1.0.0",
   "private": true,
-  "description": "Webhook receivers: booking attribution, inbound enrichment + Slack card, lemlist click -> LinkedIn, Closed Won -> draft invoice.",
+  "description": "Inactive reference integrations for attribution, enrichment, notifications, e-signature, and invoicing; none are configured.",
   "engines": { "node": ">=20" }
 }

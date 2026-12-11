@@ -4,6 +4,20 @@
 node_modules/
 .vercel/
 __pycache__/
+# Private prospect, project, and delivery records. Keep only blank templates and instructions
+# in the public repo; completed records may contain personal, commercial, or client data.
+leads/*
+!leads/README.md
+!leads/_TEMPLATE/
+!leads/_TEMPLATE/**
+clients/*
+!clients/README.md
+!clients/_TEMPLATE/
+!clients/_TEMPLATE/**
+tasks/*
+!tasks/README.md
+!tasks/_TEMPLATE.md
+archive/done-tasks/
 # session records are machine-local; the hook scripts are tracked
 sessions/*
 !sessions/*.sh

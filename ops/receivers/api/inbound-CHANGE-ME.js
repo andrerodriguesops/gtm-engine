@@ -9,11 +9,11 @@
 //   2. finds or creates the HubSpot company for that domain, links it, writes the Clay facts to
 //      the company (name, domain, description, LinkedIn only where blank: never overwrite a person);
 //   3. rolls attribution up to one inbound_channel / inbound_campaign / basis;
-//   4. scores ICP fit 0-100 with the reasons (rules, not a model, so the same lead always scores
-//      the same and the card can say why). EDIT THE FIT RULES BELOW to match company-context;
+//   4. records source attribution; it does not score or qualify a lead;
 //   5. posts a five-line card to Slack straight away. A booking that follows the same person's
 //      form card within the hour rewrites that card in place: one card per person;
-//   6. optionally queues a LinkedIn connect through lemlist for A/B fits (LEMLIST_* env vars).
+//   6. never enrolls or messages a prospect. The user reviews workflow fit and handles
+//      all outreach manually.
 // If enrichment throws, a bare card still posts, so no inbound goes unannounced.
 //
 // Env vars (Vercel project settings):
@@ -27,7 +27,6 @@
 //   SLACK_MENTIONS        optional, comma-separated user ids to @ on every card
 //   TIMEZONE              optional, IANA zone for meeting times on the card (default America/New_York)
 //   POSTHOG_PROJECT_URL   optional, e.g. https://us.posthog.com/project/12345 (links the visitor)
-//   LEMLIST_API_KEY, LEMLIST_CAMPAIGN_ID  optional, LinkedIn connect for A/B fits
 //
 // Rename this file with a random suffix (openssl rand -hex 12). The unguessable path is the
 // shared secret between HubSpot and this function.
@@ -46,62 +45,6 @@ const FREE_MAIL = new Set(['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com
   'me.com', 'live.com', 'msn.com', 'protonmail.com', 'proton.me', 'ymail.com', 'googlemail.com', 'mail.com']);
 
 // ---------------------------------------------------------------------------------------------
-// ICP FIT. Edit to match .claude/skills/company-context. Points per signal; bands A 75+, B 60+,
-// C 40+, D below. A Clay miss lands in the "unknown" branch, never a penalty: a miss is a lookup
-// failure, not a fact about the lead.
-const FIT = {
-  seniority: [   // first match wins, tested against the job title and HubSpot's seniority
-    [/founder|owner|partner|chief|\bceo\b|\bcmo\b|\bcro\b|\bcoo\b|president|\bvp\b|vice president|head of|managing director/, 25, 'senior buyer'],
-    [/director/, 15, 'director-level'],
-    [/manager|lead|principal/, 8, 'manager-level'],
-  ],
-  seniorityUnknown: 5, seniorityJunior: 2,
-  industry: [    // tested against Clay's industry and description
-    [/software|saas|internet|information technology/, 25, 'target industry'],   // CHANGE ME
-    [/financial services|consulting|marketing/, 15, 'adjacent industry'],       // CHANGE ME
-  ],
-  industryUnknown: 5, industryOther: 3,
-  sizeBand: [50, 500],   // CHANGE ME: employee range you sell to best (+20 in band)
-  geo: /united states|\busa?\b/,   // CHANGE ME: where you sell (+10)
-  bookedDemo: 8, businessEmail: 5, freeMail: -10, warmChannel: 5,
-};
-
-function fitScore(p, out, kind) {
-  const lc = v => (v == null ? '' : String(v)).toLowerCase();
-  const reasons = []; let s = 0;
-  const title = lc(out.clay_job_title || p.jobtitle), sen = lc(p.hs_seniority);
-  const hit = FIT.seniority.find(([re]) => re.test(title + ' ' + sen));
-  if (hit) { s += hit[1]; reasons.push(hit[2]); }
-  else if (!title && !sen) { s += FIT.seniorityUnknown; reasons.push('title unknown'); }
-  else { s += FIT.seniorityJunior; reasons.push('junior title'); }
-
-  const ind = lc(out.clay_company_industry || p.industry) + ' ' + lc(out.clay_company_description);
-  const ih = FIT.industry.find(([re]) => re.test(ind));
-  if (ih) { s += ih[1]; reasons.push(ih[2]); }
-  else if (!ind.trim()) { s += FIT.industryUnknown; reasons.push('industry unknown'); }
-  else { s += FIT.industryOther; reasons.push((out.clay_company_industry || 'other industry').slice(0, 40)); }
-
-  const size = String(out.clay_company_size || ''), m = size.replace(/,/g, '').match(/(\d+)\s*-\s*(\d+)|(\d+)\s*\+/);
-  if (m) {
-    const lo = Number(m[1] || m[3]), hi = m[2] ? Number(m[2]) : Infinity, [blo, bhi] = FIT.sizeBand;
-    if (hi >= blo && lo <= bhi) { s += 20; reasons.push(`${size} staff, in band`); }
-    else if (hi < blo) { s += 8; reasons.push(`${size} staff, small`); }
-    else { s += 10; reasons.push(`${size} staff, large`); }
-  } else { s += 5; reasons.push('size unknown'); }
-
-  const loc = lc([out.clay_company_location, out.clay_person_location, p.country, p.state].filter(Boolean).join(' | '));
-  if (FIT.geo.test(loc)) { s += 10; reasons.push('in region'); }
-  else if (!loc) { s += 4; reasons.push('location unknown'); }
-  else { s += 2; reasons.push('outside region'); }
-
-  if (kind === 'booking') { s += FIT.bookedDemo; reasons.push('booked a demo'); }
-  const domain = lc(p.hs_email_domain || (p.email || '').split('@')[1]);
-  if (FREE_MAIL.has(domain)) { s += FIT.freeMail; reasons.push('free-mail address'); } else if (domain) s += FIT.businessEmail;
-  if (/Warm email|Referral|Team share/.test(out.inbound_channel || '')) { s += FIT.warmChannel; reasons.push('warm channel'); }
-
-  s = Math.max(0, Math.min(100, s));
-  return { score: s, band: s >= 75 ? 'A' : s >= 60 ? 'B' : s >= 40 ? 'C' : 'D', reasons: reasons.join(', ') };
-}
 // ---------------------------------------------------------------------------------------------
 
 async function readJson(req) {
@@ -254,9 +197,9 @@ const fmtTime = v => {
 const bareUrl = v => (v || '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 
 // The card: five or six short lines a person reads in five seconds. Who, what they did and when,
-// the company, fit, where they came from, what they said, links. A blank line is dropped, not
+// the company, source, what they said, links. A blank line is dropped, not
 // printed as a dash. Everything else stays on the HubSpot record, one click away.
-function card(kind, id, p, out, fit, links, owner, li) {
+function card(kind, id, p, out, links, owner) {
   const name = [p.firstname, p.lastname].filter(Boolean).join(' ').trim() || p.email || `contact ${id}`;
   const title = out.clay_job_title || p.jobtitle || '';
   const co = p.company || out.clay_company_name || p.hs_email_domain || '';
@@ -265,12 +208,12 @@ function card(kind, id, p, out, fit, links, owner, li) {
   const when = fmtTime(p.hs_latest_meeting_activity || p.booking_start_time);
   const form = (p.recent_conversion_event_name || '').replace(/:.*$/, '').trim();
   L.push(kind === 'booking'
-    ? `:calendar: *${esc(name)}* booked a demo${when ? ` for *${esc(when)}*` : ''}`
+    ? `:calendar: *${esc(name)}* booked a discovery call${when ? ` for *${esc(when)}*` : ''}`
     : `:inbox_tray: *${esc(name)}* filled out ${form ? `the ${esc(form)} form` : 'a form'}${p.inbound_form_page ? ` on ${esc(bareUrl(p.inbound_form_page))}` : ''}`);
   const facts = [out.clay_company_industry || p.industry, out.clay_company_size && `${out.clay_company_size} staff`,
     out.clay_company_location || [p.city, p.country].filter(Boolean).join(', ')].filter(Boolean);
   L.push([title && esc(title), co && `*${esc(co)}*`].filter(Boolean).join(' at ') + (facts.length ? ` · ${esc(facts.join(', '))}` : ''));
-  L.push(`Fit: *${fit.band} (${fit.score})* · ${esc(fit.reasons)}`);
+  L.push('*Service fit:* pending manual workflow review; enrichment is not qualification.');
   L.push(`Came from: ${esc(out.inbound_channel || 'Direct / unknown')}${out.inbound_campaign ? ` · ${esc(out.inbound_campaign)}` : ''}`);
   const said = [p.message, p.booking_answers].filter(Boolean).join(' / ').trim();
   if (said) L.push(`Said: "${esc(said.slice(0, 300))}"`);
@@ -279,33 +222,8 @@ function card(kind, id, p, out, fit, links, owner, li) {
     links.linkedin ? link(links.linkedin, 'LinkedIn') : link(links.linkedinSearch, 'find on LinkedIn'),
     p.email && link(`mailto:${p.email}`, 'email'),
     links.posthog && link(links.posthog, 'site visits')].filter(Boolean);
-  if (li && li.added) ln.push('LinkedIn invite queued');
   L.push(ln.join(' · '));
   return L.join('\n');
-}
-
-// Optional LinkedIn connect through lemlist. LinkedIn has no API for connection requests, and
-// scripting your own account is how accounts get restricted; lemlist sends from your connected
-// account at its own daily limit. This only adds the lead; the invite note lives in lemlist.
-// Gates: a real profile URL and fit A or B. Idempotent via lemlist's deduplicate flag.
-async function lemlistConnect(p, out, fit, links, kind) {
-  const key = process.env.LEMLIST_API_KEY, campaign = process.env.LEMLIST_CAMPAIGN_ID;
-  if (!key || !campaign) return { added: false, why: 'lemlist not configured' };
-  if (p.lemlist_campaign_id) return { added: false, why: `already in ${p.lemlist_campaign_id}` };
-  if (!links.linkedin) return { added: false, why: 'no LinkedIn URL on the record' };
-  if (!/^[AB]$/.test(fit.band)) return { added: false, why: `fit ${fit.score} (${fit.band}) below B` };
-  const lead = {
-    firstName: p.firstname || '', lastName: p.lastname || '', companyName: p.company || out.clay_company_name || '',
-    jobTitle: out.clay_job_title || p.jobtitle || '', linkedinUrl: links.linkedin,
-    inboundKind: kind, inboundChannel: out.inbound_channel || '', fitScore: String(fit.score), fitBand: fit.band,
-  };
-  const r = await fetch(`https://api.lemlist.com/api/campaigns/${campaign}/leads/${encodeURIComponent(p.email)}?deduplicate=true&linkedinEnrichment=false&findEmail=false&verifyEmail=false`, {
-    method: 'POST', headers: { Authorization: 'Basic ' + Buffer.from(':' + key).toString('base64'), 'Content-Type': 'application/json' },
-    body: JSON.stringify(lead),
-  });
-  const text = await r.text();
-  if (!r.ok) throw new Error(`lemlist ${r.status} ${text.slice(0, 160)}`);
-  return { added: true, why: 'queued' };
 }
 
 async function slack(method, body) {
@@ -331,7 +249,7 @@ const PROPS = ['email', 'firstname', 'lastname', 'company', 'hs_email_domain', '
   'inbound_utm_source', 'inbound_utm_medium', 'inbound_utm_campaign', 'inbound_utm_content', 'inbound_referrer', 'inbound_form_page',
   'booking_utm_source', 'booking_utm_medium', 'booking_utm_campaign', 'booking_utm_content', 'booking_event_type', 'booking_start_time', 'booking_answers',
   'hs_analytics_first_referrer', 'hs_analytics_source', 'hs_analytics_source_data_1', 'hs_analytics_source_data_2', 'hs_sequences_enrolled_count',
-  'posthog_distinct_id', 'ping_posted_at', 'ping_slack_ts', 'ping_kind', 'ping_claim_kind', 'ping_claim_at', 'lemlist_campaign_id'];
+  'posthog_distinct_id', 'ping_posted_at', 'ping_slack_ts', 'ping_kind', 'ping_claim_kind', 'ping_claim_at'];
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).send('POST only');
@@ -370,7 +288,7 @@ module.exports = async (req, res) => {
     const fullName = [p.firstname, p.lastname].filter(Boolean).join(' ').trim();
 
     // Company by email domain. Known miss: a mail domain that differs from the web domain
-    // (estee.com vs esteelauder.com). The note records it; the fit falls to "unknown".
+    // (estee.com vs esteelauder.com). The note records it for manual review.
     let company = null;
     if (!domain) notes.push('no email domain');
     else if (FREE_MAIL.has(domain)) notes.push(`free-mail domain ${domain}, company skipped`);
@@ -409,9 +327,7 @@ module.exports = async (req, res) => {
     }
     out.clay_match_note = clip(notes.join('; ') || 'company and person matched', 500);
 
-    const fit = fitScore(p, out, kind);
-    out.inbound_fit_score = fit.score;
-    out.inbound_fit_reasons = clip(`${fit.band}: ${fit.reasons}`, 500);
+    out.inbound_fit_reasons = 'Manual workflow-fit review required; enrichment is not qualification.';
     if (!dry) await hs('PATCH', `/crm/v3/objects/contacts/${id}`, { properties: out });
 
     // Company record: the one already linked, else one with this domain, else create it. Link
@@ -440,14 +356,8 @@ module.exports = async (req, res) => {
       posthog: POSTHOG && p.posthog_distinct_id ? `${POSTHOG}/person/${encodeURIComponent(p.posthog_distinct_id)}` : '',
     };
     const owner = await ownerName(p.hubspot_owner_id);
-    let li = { added: false, why: 'dry run' };
-    if (!dry) {
-      try { li = await lemlistConnect(p, out, fit, links, kind); }
-      catch (e) { li = { added: false, why: String(e).slice(0, 120) }; }
-      if (li.added) { try { await hs('PATCH', `/crm/v3/objects/contacts/${id}`, { properties: { lemlist_campaign_id: process.env.LEMLIST_CAMPAIGN_ID } }); } catch (_) {} }
-    }
-    const text = card(kind, id, p, out, fit, links, owner, li);
-    if (dry) return res.status(200).json({ ok: true, dry: true, contact: id, kind, fit, out, card: text });
+    const text = card(kind, id, p, out, links, owner);
+    if (dry) return res.status(200).json({ ok: true, dry: true, contact: id, kind, out, card: text });
 
     // One card per person: a booking within an hour of this person's form card rewrites that
     // card in place, plus a one-line thread reply so mentions still notify. Re-read the ping
@@ -461,10 +371,10 @@ module.exports = async (req, res) => {
     let ts;
     if (threadTs) {
       ts = await slackUpdate(threadTs, text);
-      try { await slackPost(`${atMentions()} ${esc(fullName)} also booked a demo. Card above updated.`.trim(), threadTs); } catch (_) {}
+      try { await slackPost(`${atMentions()} ${esc(fullName)} also booked a discovery call. Card above updated.`.trim(), threadTs); } catch (_) {}
     } else ts = await slackPost(text, '');
     await hs('PATCH', `/crm/v3/objects/contacts/${id}`, { properties: { ping_posted_at: new Date().toISOString(), ping_slack_ts: threadTs || ts, ping_kind: kind } });
-    return res.status(200).json({ ok: true, contact: id, kind, note: out.clay_match_note, fit: fit.score, slack_ts: ts });
+    return res.status(200).json({ ok: true, contact: id, kind, note: out.clay_match_note, slack_ts: ts });
   } catch (e) {
     console.log('inbound failed', id, String(e).slice(0, 300));
     try { await hs('PATCH', `/crm/v3/objects/contacts/${id}`, { properties: { clay_match_note: clip('receiver error: ' + e, 500), clay_enriched_at: out.clay_enriched_at } }); } catch (_) {}

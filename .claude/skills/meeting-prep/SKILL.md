@@ -11,10 +11,12 @@ description: >
 
 ## Hard rules
 
-- Facts about the company and attendees come from enrichment, their site, the CRM and past
-  calls. Never from memory. An unconfirmed fact is cut, not hedged.
-- Read the whole deal history first: CRM description log, prior debriefs, `clients/<slug>/`.
-- Check the calendar and inbox for the last 14 days. The CRM lags.
+- Facts about the company and attendees come from cited user-provided or connected sources.
+  Never use model memory as evidence. An unconfirmed fact is cut, not hedged.
+- Start with the private `leads/<slug>.md` and, if scoped, `clients/<slug>/automation-project.md`.
+- Use CRM, calendar, email, enrichment, or prior-call sources only if the user has connected them
+  and identified the correct record. Otherwise use supplied notes and say which sources were
+  unavailable; do not pretend to have checked them.
 
 ## Read first
 
@@ -22,10 +24,10 @@ description: >
 
 ## Gather (in parallel; degrade gracefully when a source is missing)
 
-1. CRM: deal, stage, contacts with roles, description log, open tasks.
-2. Enrichment: company facts, each attendee's role and tenure.
-3. Their site: what they sell, recent news.
-4. Prior calls: `clients/<slug>/calls/` and transcripts.
+1. Local lead/project record: stage, contact roles, evidence, open questions, and next task.
+2. User-provided sources or explicitly connected research: company facts, attendee roles.
+3. Prospect's site or public source when available: relevant facts and dated workflow signals.
+4. Supplied prior call notes/transcript, if present.
 
 ## Output
 

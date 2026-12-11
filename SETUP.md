@@ -1,129 +1,82 @@
-# Setup
+# Setup for your AI automation business
 
-Do these in order. Each step ends with something you can check.
+Use GPT and Codex with this repository. Open the cloned fork in Codex and ask it to continue this interview. Codex should ask one question at a time, update the files listed below, and record unknowns in `NEEDS.md`. You can pause and resume by asking it to continue setup. No Claude subscription is needed.
 
-**This is a conversation, not a form.** You do not open files and type into them. You talk,
-Claude writes. That works the same whether you're in the Claude Code CLI with this repo open,
-or just talking to Claude in chat and asking it to work on the repo — the only requirement is
-that Claude has write access to these files, because the canon only works if it is version
-controlled. Say the things in quotes below and let Claude ask follow-ups; do not pre-fill
-anything yourself.
+The local end-to-end sales and delivery path is in [AI-AUTOMATION-OPERATING-GUIDE.md](AI-AUTOMATION-OPERATING-GUIDE.md). Use it now with private local records; do not wait for CRM or Make.com integration setup.
 
-## 0. Make it your own private repo (5 min)
+The system is personalized with the facts you have already supplied: you are starting with AI automation services, and you want pricing to be decided for each project based on scope and your relevant experience. Everything else remains to be confirmed.
 
-This repo is about to hold your prices and client records, so it can't stay a clone of the public
-one, and it must never be a public fork. Say *"make this my private repo"*. Claude runs:
+## 0. Decide where private business data belongs
 
-```
-git remote rename origin upstream
-gh repo create <you>/<name> --private --source=. --remote=origin --push
-```
+The upstream repository is public. A fork of a public repository is public and cannot be made private by itself. Keep this fork limited to generic system code and materials. If you want to store prospect/client records or nonpublic commercial details, create a separate private repository and copy the reviewed system there. GitHub explains the rule in its [fork visibility documentation](https://docs.github.com/en/pull-requests/reference/forks#visibility-of-forks).
 
-No `gh`? Create an empty private repo on github.com, then run `git remote rename origin upstream`,
-`git remote add origin <url>` and `git push -u origin main`. Claude also writes your repo's URL into
-`agents/postcall/routine.json`.
+## 1. Define the service and fit
 
-**Check:** `git remote -v` shows `origin` as your repo, and it shows as Private on GitHub.
+Interview the user about:
 
-## 1. Make it yours (30–45 min)
+- The kinds of business processes they can confidently automate today, their tools and technical boundaries, and what they will not take on.
+- Preferred clients or industries, geography, company size, and the people who own the workflow and approve a project. Do not infer these.
+- The prospect's workflow, current steps, frequency, time/error cost, systems, data access, exceptions, human review needs, and desired measurable outcome.
+- Relevant work experience, portfolio artifacts, references, and which claims are verifiable. Keep an empty proof table empty.
+- Delivery capacity, maintenance/support, privacy/security constraints, and the project decision process.
+- Their current tools, booking method, CRM, and how they want to find prospects.
 
-Open the repo in Claude Code and say: *"Interview me and fill the canon."* This single
-conversation covers three things, not just company facts — Claude should ask about all three
-before it starts writing:
+Then update:
 
-**a. Who you are and what you sell.** ICP, who buys, the sale motion, positioning, proof
-points, every price and discount rule, the plays your best rep runs, the rules that would cause
-real damage if broken.
-
-**b. Who outbound should be aimed at.** Not the same question as who buys — this is who gets
-prospected, what signal makes someone worth reaching now, which channel, and who is explicitly
-off-limits (competitors, existing customers, do-not-contact). This becomes the "Outbound
-targeting" section of `company-context`.
-
-**c. What tools you already use or want to use.** Read `STACK.md` together with Claude first —
-it's a comparison, not a mandate. For each layer (CRM, call recorder, enrichment, outbound
-sequencing, scheduler), say what you have or what you want. Claude should not assume HubSpot,
-Clay, or lemlist just because those are this file's defaults.
-
-Claude then writes:
-
-| File | What goes in it |
+| File | Content |
 |---|---|
-| `.claude/skills/company-context/SKILL.md` | ICP, outbound targeting, the sale motion, positioning, proof points |
-| `.claude/skills/product-context/SKILL.md` | Each product or module, what it does, and its state (live / beta / planned) |
-| `.claude/skills/sales-playbook/references/commercial.md` | Every price, tier, discount rule. The only file that sets a figure |
-| `.claude/skills/sales-call-scorer/PLAYBOOK.md` | The plays your best rep runs, numbered, and the buying signals that make a call same-day |
-| `.claude/skills/sales-playbook/SKILL.md` and `.claude/skills/sales-playbook/references/objections.md` | One block per call in your motion (rename or add blocks to match it); each objection with its scripted answer |
-| `docs/non-negotiables.md` | The rules that cause real damage. Each with who ruled and when |
-| `CLAUDE.md` | Company name, plus the derived copy of the non-negotiables |
-| `STACK.md` § Our picks | Which tools you picked, so later steps wire the right ones instead of the defaults |
-| `ops/checks.json` → `banned_terms` | Your "words we never use", so the checks catch them |
+| `.claude/skills/company-context/SKILL.md` | Confirmed buyer profile, workflow-fit standard, positioning, and proof |
+| `.claude/skills/product-context/SKILL.md` | Specific services and the user's real capabilities, marked confirmed or planned |
+| `.claude/skills/sales-playbook/references/commercial.md` | Custom-scope pricing policy; actual prices only after the user rules them |
+| `.claude/skills/sales-playbook/SKILL.md` and `references/objections.md` | Automation discovery and scope/proposal calls, grounded in the user's answers |
+| `.claude/skills/sales-call-scorer/PLAYBOOK.md` | Qualification and next-step behaviors suited to service projects |
+| `.claude/skills/service-delivery/SKILL.md` and `clients/_TEMPLATE/automation-project.md` | Feasibility, project controls, testing, launch, handoff, support |
+| `clients/_TEMPLATE/proposal.md` | Client-specific proposal draft, reviewed by the user before sending |
+| `docs/non-negotiables.md` and `AGENTS.md` | Any additional user-approved business rules |
+| `STACK.md` | Tools the user has chosen, not assumed |
 
-**Check:** `python3 ops/check-corpus.py --only placeholders` and `python3 ops/check-corpus.py` both
-end with `0 finding(s)`. The first one fails on an untouched clone, so a pass means the canon is
-really filled.
+Until a service niche is chosen, qualify by workflow fit, not by guessed industry or company size. A lead is pending if workflow fit, access, outcome, or authority is unknown. Do not recommend a call merely because someone submitted a form or matches a demographic.
 
-## 2. Wire the CRM (30 min)
+## 2. Choose a simple operating stack
 
-1. Connect the CRM connector in Claude (Settings → Connectors).
-2. Create the custom deal properties in `crm-records` §Properties (`last_call_at`,
-   `last_call_score`, `last_call_grade`, `last_call_tier`, `last_call_headline`, `blockers`).
-3. Make the CRM's pipeline stages match the ladder in `crm-records` (rename or add stages in the
-   CRM, or edit the ladder to match yours), then copy the pipeline and stage IDs into that table.
-   It is the one home for them; `sales-intake` points at it.
-4. Tell Claude your sales channel and who owns tasks on an unowned deal. It records them as
-   `sales_channel` and `default_owner` in `crm-records` § Card route and owners, with
-   `card_route: workflow` unless step 5 says otherwise.
-5. Install HubSpot's Slack app (HubSpot → Marketplace → Slack), then build one CRM workflow: *when `last_call_at` is known or changes → post to the sales Slack
-   channel* with deal name, grade, score, tier, headline, next step, blockers, owner, link.
+Start with Codex, this repository, and a manual lead/task log. Choose only tools you already use or need next. A CRM, email, calendar, form, call recorder, Slack, enrichment provider, and hosting platform are optional. Codex can access them only if a supported connection or API is configured; otherwise keep their steps manual. Never make setup depend on an unavailable connector.
 
-   **No workflows on your plan?** HubSpot free and Starter can't post to Slack from a workflow
-   (that needs Professional). Connect the Slack connector in Claude instead and record
-   `card_route: slack-connector` and your sales channel in `crm-records` § Card route. `sales-intake` then posts the same card
-   itself, right after the CRM write. Upgrade later and switch the route back.
+Record tool names, account IDs, and integration status in the relevant skill/runbook only after the user confirms them. Keep API keys outside the repository.
 
-**Check:** set `last_call_at` on a test deal by hand and the card appears in Slack. On the
-connector route, ask Claude to post a test card for that deal instead.
+## 3. Establish the qualification and booking path
 
-## 3. First call, by hand
+Before a booking link is offered, collect enough information to decide whether the workflow plausibly fits an AI automation service:
 
-Paste a real transcript into Claude Code: *"process this call."* `sales-intake` matches the
-deal, scores it, proposes each write and asks you to confirm. Read the scorecard against your
-own sense of the call. If the score is wrong, fix `RUBRIC.md` or `PLAYBOOK.md`, not the output.
+1. What process is repetitive or delayed today, and who performs it?
+2. How often does it run, and what time, errors, or missed opportunities result?
+3. Which tools and data are involved? Can the prospect authorize access?
+4. What exceptions need human judgment or approval?
+5. What outcome would make a project worthwhile, and by when?
+6. Who owns the process and approves a project? What investment range is realistic, if they are ready to discuss it?
 
-Do five calls this way before automating. The rubric will need tuning; it always does.
+If the form cannot capture these answers, review the inquiry manually before sharing the booking link. Do not rely on an automated score alone. Ask follow-up questions for unclear cases; close or refer requests outside the service only when the user has defined the boundary.
 
-**No CRM connected yet?** Say *"score this call"* instead. `sales-call-scorer` runs on its own,
-writes nothing, and you still learn whether the rubric fits your calls. Tick 3a on that.
+## 4. Run a first discovery by hand
 
-## 4. Turn on the post-call routine
+Use the discovery flow in `.claude/skills/sales-playbook/SKILL.md`. After the call, ask Codex to summarize the workflow, evidence, constraints, unknowns, fit decision, and agreed next step. A proposal is not ready until scope, deliverables, dependencies, acceptance criteria, support, timeline, and project-specific price are reviewed by the user.
 
-Follow `agents/postcall/README.md`. Create the Routine in the console UI with the repo and the
-CRM, call recorder and Gmail connectors attached (plus Slack on the connector card route). Its prompt is three lines that point at the
-runbook, so the procedure lives in git.
+No CRM or transcript connection is required. The user can paste their own notes or transcript, with sensitive data removed where appropriate. Codex drafts follow-ups; the user reviews and sends them.
 
-**Check:** after the next real call, a card lands within the hour, and
-`agents/postcall/state/heartbeat.md` on branch `claude/postcall` shows the run.
+## 5. Deliver an approved project safely
 
-## 5. The rest
+After discovery, create a private project record and follow the gates in `.claude/skills/service-delivery/SKILL.md`. Confirm client authority, technical access, data handling, scope, acceptance tests, rollback, and the signed agreement before build or production access. Proposal approval alone does not authorize a production change.
 
-- `agents/digest/` — Friday digest to Slack or a doc.
-- `agents/keeper/` — daily hygiene: runs the checks, files tasks, keeps `NEEDS.md` honest.
-- `.github/workflows/heartbeat-watch.yml` — alerts if a routine goes quiet. Add the
-  `SLACK_WEBHOOK_URL` secret, and list only the routines you've turned on in its `AGENTS` line, or
-  it alerts daily about the ones you haven't.
-- `sessions/` hooks are already wired in `.claude/settings.json`: every new session starts with
-  a summary of the last one.
-- `ops/receivers/INBOUND.md` — book a demo → Clay-enriched lead → fit score → Slack card →
-  deal. Includes the site snippet (`site/attribution.js`). Do it when you start running paid or
-  outbound traffic (on a plan without send-webhook, see its Plan check); each sub-step ends with a check.
-- `outbound/OUTBOUND.md` — target list in Clay → lemlist, warm vs cold rail, UTM tags the
-  inbound card can read, click → LinkedIn connect (`ops/receivers/api/lemlist-click-CHANGE-ME.js`),
-  and the daily call list. Do it after the inbound flow; a new sending domain needs two weeks of
-  warm-up before the first campaign, so start that early.
-- `close/CLOSE.md` — the close: Summary of Terms and Order Form generated from the deal and
-  `commercial.md` (or a custom offer), a Gmail draft for you to send, the copy filed and tagged,
-  a DocuSign envelope whose signature moves the deal to Closed Won, then a draft HubSpot invoice.
-  Needs `commercial.md` priced, your lawyer's Order
-  Form, and a HubSpot private-app token (the connector refuses invoice writes).
-- `TRICKS.md` — read once before you wire anything. Every gotcha there cost real time.
+## 6. Add automation gradually
+
+Only after the manual flow works, decide whether to add a form, calendar, CRM, inbound receiver, or outbound process. Before any integration goes live:
+
+- Confirm account access, platform plan, data permissions, and the exact action it will perform.
+- Test with a record and address controlled by the user.
+- Keep prospect creation, campaign enrollment, messages, and bookings behind human review.
+- Configure lead-fit rules only from confirmed business criteria. If criteria are incomplete, disable auto-routing and show “pending review.”
+
+The inherited receiver in `ops/receivers/api/inbound-CHANGE-ME.js` is a template for enrichment and notifications, not a ready-to-deploy service. Its example ICP and integrations must be replaced and its behavior reviewed before use.
+
+## Completion
+
+Setup is ready for manual use when the user has confirmed their service boundaries, initial buyer/workflow fit, proof, discovery questions, and pricing policy, and the system records all remaining unknowns. Tool connections and automated flows are optional later steps. Update `SETUP-PROGRESS.md` honestly; do not mark an external integration complete without its check.

@@ -1,5 +1,5 @@
 {
-  "_comment": "Copy to clients/<slug>/close/deal.json and fill from the CRM deal. No figures: never add a price, amount, fee, discount or total. The generator refuses a deal file that carries one, because figures come from commercial.md or the client's custom-offer.md only.",
+  "_comment": "LEGACY generator example only; not part of the active close path. The active path uses clients/_TEMPLATE/proposal.md. Do not use this file until the generator and commercial/legal setup are deliberately reviewed. No figures belong here.",
   "client": {
     "slug": "acme-corp",
     "legal_name": "Acme Corp, Inc.",
@@ -16,7 +16,7 @@
     "name": "Jane Doe",
     "title": "VP Marketing"
   },
-  "offer": "Tier 1",
+  "offer": "Custom AI automation project",
   "addons": [
     { "item": "Extra seat", "quantity": 2 }
   ],

@@ -1,5 +1,8 @@
 <!--
-Order Form template, for founders who do not yet have one from a lawyer.
+INACTIVE LEGACY TEMPLATE. This draft contains subscription assumptions and is not a signed
+agreement or ready-to-send order form for the user's custom AI automation projects. Use the
+approved proposal and a counsel-reviewed agreement. Do not use the legacy generator until it has
+been reviewed and intentionally reconfigured for the agreed project terms.
 
 EVERY CLAUSE MARKED [[LAWYER: ...]] IS A PLACEHOLDER. Have your lawyer write it. The generator
 refuses to build a sendable order form while any [[LAWYER marker is left in this file (it will

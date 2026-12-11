@@ -1,5 +1,6 @@
 <!--
-Summary of Terms template. One page, plain, reads like contract paperwork.
+INACTIVE legacy Summary of Terms template. It is coupled to the disabled close generator and is
+not an approved or ready-to-send legal document for the user's AI automation service.
 Filled by close/make-close-docs.py. Every {{field}} comes from the deal file, seller.json,
 commercial.md or the client's custom-offer.md. Never type a figure into this file: the
 {{terms_table}} block is built by the script from canon, and a figure written here would

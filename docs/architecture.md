@@ -1,53 +1,59 @@
-# Architecture
+# Architecture — AI automation services GTM and delivery
 
-## Two layers
+## Knowledge and operating records
 
-| | Knowledge layer | Agent layer |
+| Layer | Location | Stores |
 |---|---|---|
-| Where | `.claude/skills/`, `docs/` | `agents/`, Claude Code sessions |
-| Holds | what is true, what to do | when to do it, with which tools |
-| Changes when | the business changes | the plumbing changes |
-| Read by | every agent, every session | the schedule |
+| Business canon | `.claude/skills/`, `docs/`, `NEEDS.md` | Confirmed service, buyer, proof, pricing rules, process gates |
+| Local lead pipeline | `leads/<slug>.md` | Sourced prospect evidence, qualification, outreach approvals, next action |
+| Client project record | `clients/<slug>/` | Discovery, feasibility, proposal, delivery, acceptance, and handoff evidence |
+| Tasks | `tasks/` | Private follow-up work with an owner, due date, and done-when |
+| Integration templates | `ops/`, `outbound/`, `close/` | Optional examples; not connected or active by default |
 
-An agent that carries its own copy of a price or a rule will drift from the canon. Agents read
-skills at run time; they never embed them.
+Business facts belong in one canon file. Client statements and outcomes stay in that client's
+private record; never promote them into general proof without permission and verification.
 
-## Two corpora
+## End-to-end service flow
 
-| | Company knowledge | Client evidence |
-|---|---|---|
-| Where | `.claude/skills/`, `docs/` | `clients/<slug>/` |
-| Shape | stable canon, read whole | grows with every deal |
-| When wrong | corrected in place; git keeps the old | annotated, never corrected: it is a record |
-| Prices | `commercial.md` sets them | cited, never stated (except `[contracted]` lines and `custom-offer.md`) |
-
-## The six loops
-
-```
-1 INBOUND    booking page ─▶ scheduler webhook ─▶ receiver ─▶ CRM contact (+UTMs)
-                                                          └▶ CRM workflow creates deal ─▶ Slack ping
-2 PREP       calendar ─▶ meeting-prep ─▶ battle plan doc
-3 POSTCALL   recorder ─▶ hourly routine ─▶ sales-intake ─▶ sales-call-scorer
-                                              ├▶ CRM deal (log, next step, blockers, last_call_*)
-                                              │      └▶ CRM workflow posts card to Slack
-                                              ├▶ CRM tasks per gap
-                                              └▶ email draft in the rep's thread
-4 WEEKLY     CRM ─▶ weekly-exec-update + pipeline-analysis ─▶ Friday doc
-5 HYGIENE    KEEPER ─▶ checks ─▶ fixes / tasks / NEEDS / reach-back
-6 OUTBOUND   enrichment lists ─▶ sequencer ─▶ clicks ─▶ CRM tasks for a call
+```text
+public signal or inquiry
+  -> sourced lead record
+  -> workflow-fit review and human-approved outreach
+  -> discovery: map process, value, systems, data, people, and constraints
+  -> feasibility: verify account access, connector/API, privacy, risks, human checks, fallback
+  -> scoped proposal: deliverables, exclusions, acceptance criteria, dependencies, terms
+  -> user approval + client authorization/agreement
+  -> controlled build in test environment
+  -> recorded tests + client process-owner acceptance
+  -> authorized production launch + observation
+  -> handoff, support boundaries, and measured outcome record
 ```
 
-**Why the CRM posts the card, not the agent.** The card has the same shape every time, it fires
-for a human edit as well as an agent write, and the agent needs no Slack permission. The agent
-writes five properties; the CRM renders them. Exception: `card_route: slack-connector`, where
-`sales-intake` posts it.
+The default path runs interactively in Codex with local files and user-provided information. The
+`AI-AUTOMATION-OPERATING-GUIDE.md` gives the concrete prompts and transitions. Make.com and
+Claude are reported tools for automation work; no specific connector, model, account, or API is
+assumed available until checked.
 
-## Who does what
+## External integrations
 
-| Decision | Who |
+CRM, calendar, email, Slack, enrichment, call recorder, webhooks, e-signature, and invoicing are
+optional. The examples in `ops/receivers/`, `outbound/`, `close/`, and `agents/` are inactive until
+the user selects the services, verifies permissions and plan requirements, configures secrets in
+the provider's secret store, and approves a test and stop/rollback path. No routine is scheduled
+by this repository. Do not use a proposal as authorization for production access or writes.
+
+## Decision ownership
+
+| Action | Owner |
 |---|---|
-| Score, tier, next-step proposal | agent |
-| Move a stage, send an email, merge records, change a price | person |
-| Closed Won on a completed DocuSign envelope | signature receiver |
-| Fix a dead pointer, close a finished task | KEEPER |
-| Change a rule | the person who owns it, recorded with a date in `non-negotiables.md` |
+| Gather and summarize evidence; draft questions, plans, and documents | Codex, interactively |
+| Approve qualification, outreach, booking, proposal, quote, and stage change | User |
+| Grant system/data access and accept the solution | Authorized client owner |
+| Enable production changes, external messages, or automated actions | User and authorized client owner, after scope and tests |
+| Set prices, commercial policy, service capability, or proof claims | User, in the canonical source file |
+
+## Private-data boundary
+
+Completed records under `leads/`, `clients/`, and `tasks/` are ignored by Git. Keep only generic
+instructions and blank templates in a public fork. Secrets and live customer data do not belong
+in repository files, prompts, screenshots, or commit history.

@@ -1,5 +1,11 @@
 # POSTCALL — the unattended run
 
+> **INACTIVE TEMPLATE — STOP.** No recorder, CRM, email, or other account is configured or
+> authorized for this routine. The instructions below describe inherited plumbing only. Do not
+> schedule or execute them. Use the interactive, local-record process in
+> `AI-AUTOMATION-OPERATING-GUIDE.md` instead. This status can change only after the user chooses
+> the tools and explicitly authorizes a reviewed routine.
+
 What the flow is for: `docs/architecture.md` §Loop 3. What it does per call:
 `.claude/skills/sales-intake/SKILL.md`. This file is the plumbing between them.
 
